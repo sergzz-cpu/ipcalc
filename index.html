@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌐 Простой калькулятор подсетей</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+    body {
+      background: linear-gradient(145deg, #f5f7fc 0%, #e9eef4 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+      padding: 1.5rem;
+      margin: 0;
+    }
+    .card {
+      max-width: 1000px;
+      width: 100%;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background-color: #ffffffdd;
+      border-radius: 2.5rem;
+      box-shadow: 0 25px 40px -10px rgba(0,20,50,0.2), 0 2px 10px 0 rgba(0,0,0,0.05);
+      padding: 2rem 2rem 2.2rem;
+      border: 1px solid rgba(255,255,255,0.5);
+      transition: all 0.2s;
+    }
+    h1 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 2.2rem;
+      letter-spacing: -0.02em;
+      color: #0b1e33;
+      margin-top: 0;
+      margin-bottom: 0.5rem;
+      border-bottom: 2px solid #cdd9e9;
+      padding-bottom: 0.8rem;
+    }
+    h1 span {
+      background: #1a3a5f;
+      color: white;
+      font-size: 1rem;
+      padding: 0.2rem 0.9rem;
+      border-radius: 30px;
+      margin-left: 12px;
+      font-weight: 500;
+      opacity: 0.9;
+    }
+    .sub {
+      color: #2c405c;
+      margin-bottom: 1.8rem;
+      font-weight: 400;
+      font-size: 1rem;
+      display: flex;
+      gap: 10px;
+    }
+    .input-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 15px 20px;
+      background: #f0f4fa;
+      padding: 1.5rem 1.8rem;
+      border-radius: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.02), 0 6px 12px -6px rgba(30,50,80,0.1);
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      min-width: 200px;
+    }
+    .field label {
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #3b4e6b;
+      margin-bottom: 6px;
+    }
+    .field input {
+      background: white;
+      border: 1px solid #bcc7d8;
+      border-radius: 20px;
+      padding: 12px 18px;
+      font-size: 1.1rem;
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-weight: 500;
+      color: #0a1a2b;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+      transition: all 0.15s;
+      outline: none;
+    }
+    .field input:focus {
+      border-color: #1e4f8a;
+      box-shadow: 0 0 0 3px rgba(30,79,138,0.15);
+    }
+    .field input::placeholder {
+      color: #8e9eb0;
+      font-weight: 400;
+      font-size: 0.95rem;
+      opacity: 0.7;
+    }
+    .cidr-selector {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: white;
+      padding: 0 5px 0 18px;
+      border-radius: 40px;
+      border: 1px solid #bcc7d8;
+      height: 52px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    }
+    .cidr-selector label {
+      margin-bottom: 0;
+      margin-right: 4px;
+      font-weight: 600;
+      color: #2c3e5c;
+    }
+    .cidr-selector select {
+      border: none;
+      background: transparent;
+      font-size: 1.2rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 30px;
+      color: #0b1e33;
+      outline: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: white;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 1rem;
+      color: #1a3a5f;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.03);
+      border: 1px solid #bcc7d8;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: #1a3a5f;
+      color: white;
+      border: 1px solid #1a3a5f;
+      box-shadow: 0 8px 16px -6px #1a3a5f60;
+    }
+    .btn-primary:hover {
+      background: #0f2a47;
+      transform: scale(0.98);
+    }
+    .btn:hover {
+      background: #e4eaf3;
+    }
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+      margin: 1.8rem 0 0.8rem;
+    }
+    .info-box {
+      background: #ffffffc2;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      background: #f9fcff;
+      border-radius: 1.6rem;
+      padding: 1.5rem 1.6rem;
+      border: 1px solid #d9e2ec;
+      box-shadow: 0 6px 12px -8px rgba(20,40,70,0.08);
+    }
+    .info-box h3 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 1.2rem;
+      margin: 0 0 1.2rem 0;
+      color: #19355b;
+      border-bottom: 1px dashed #b7c7da;
+      padding-bottom: 0.7rem;
+    }
+    .data-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid #e6ecf3;
+      font-size: 1rem;
+    }
+    .data-row:last-child {
+      border-bottom: none;
+    }
+    .data-label {
+      color: #38526e;
+      font-weight: 500;
+    }
+    .data-value {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-weight: 600;
+      color: #0e263c;
+      background: #eef3f9;
+      padding: 4px 12px;
+      border-radius: 40px;
+      font-size: 0.95rem;
+      letter-spacing: 0.2px;
+    }
+    .binary-row {
+      grid-column: span 2;
+      background: #eef3f9;
+      border-radius: 2rem;
+      padding: 1rem 1.8rem;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px 30px;
+      border: 1px solid #d0dceb;
+    }
+    .binary-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .binary-label {
+      font-weight: 600;
+      color: #1f3a5a;
+    }
+    .binary-digits {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      background: #1e2f41;
+      color: #b7e1fa;
+      padding: 6px 16px;
+      border-radius: 40px;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      box-shadow: inset 0 1px 3px #0000001a;
+    }
+    .error-message {
+      color: #bc3f3f;
+      background: #ffeae9;
+      border-radius: 50px;
+      padding: 10px 20px;
+      margin: 10px 0 0 0;
+      font-weight: 500;
+      display: inline-block;
+      border-left: 6px solid #bc3f3f;
+    }
+    .footnote {
+      text-align: right;
+      margin-top: 18px;
+      color: #5b6f86;
+      font-size: 0.85rem;
+    }
+    @media (max-width: 700px) {
+      body { padding: 0.8rem; }
+      .card { padding: 1.5rem; }
+      .input-panel { flex-direction: column; align-items: stretch; }
+      .action-buttons { margin-left: 0; justify-content: flex-start; }
+      .results-grid { grid-template-columns: 1fr; }
+      .binary-row { grid-column: span 1; }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>🖧 Подсеть.Калькулятор <span>IPv4</span></h1>
+  <div class="sub">Укажите IP и маску (CIDR) — получите полную информацию о сети</div>
+
+  <div class="input-panel">
+    <div class="field">
+      <label>🌍 IP-адрес</label>
+      <input type="text" id="ipInput" placeholder="192.168.1.1" value="192.168.1.1" spellcheck="false">
+    </div>
+    
+    <div style="display: flex; align-items: center; gap: 5px;">
+      <div class="cidr-selector">
+        <label>📶 /</label>
+        <select id="cidrSelect">
+          <!-- заполним через js, но пропишем вручную для удобства -->
+        </select>
+      </div>
+    </div>
+
+    <div class="action-buttons">
+      <button class="btn btn-primary" id="calculateBtn">🔍 Рассчитать</button>
+      <button class="btn" id="exampleBtn">📋 Пример</button>
+    </div>
+  </div>
+
+  <!-- Блок ошибок -->
+  <div id="errorContainer" style="min-height: 20px;"></div>
+
+  <!-- Основные результаты -->
+  <div class="results-grid">
+    <div class="info-box">
+      <h3>📌 Адреса сети</h3>
+      <div class="data-row"><span class="data-label">Сетевой адрес</span><span class="data-value" id="netAddr">—</span></div>
+      <div class="data-row"><span class="data-label">Широковещательный</span><span class="data-value" id="broadAddr">—</span></div>
+      <div class="data-row"><span class="data-label">Первый хост</span><span class="data-value" id="firstHost">—</span></div>
+      <div class="data-row"><span class="data-label">Последний хост</span><span class="data-value" id="lastHost">—</span></div>
+    </div>
+    <div class="info-box">
+      <h3>📊 Параметры сети</h3>
+      <div class="data-row"><span class="data-label">Маска подсети</span><span class="data-value" id="subnetMask">—</span></div>
+      <div class="data-row"><span class="data-label">CIDR (префикс)</span><span class="data-value" id="cidrDisplay">/24</span></div>
+      <div class="data-row"><span class="data-label">Всего адресов</span><span class="data-value" id="totalAddrs">—</span></div>
+      <div class="data-row"><span class="data-label">Доступно хостов</span><span class="data-value" id="usableHosts">—</span></div>
+    </div>
+  </div>
+  
+  <!-- Бинарное представление -->
+  <div class="binary-row">
+    <div class="binary-item"><span class="binary-label">IP (бинарно)</span><span class="binary-digits" id="ipBinary">—</span></div>
+    <div class="binary-item"><span class="binary-label">Маска (бинарно)</span><span class="binary-digits" id="maskBinary">—</span></div>
+    <div class="binary-item"><span class="binary-label">Сеть (бинарно)</span><span class="binary-digits" id="netBinary">—</span></div>
+  </div>
+  
+  <div class="footnote">
+    ⚡ Классовая (IPv4) адресация · обновляется по кнопке
+  </div>
+</div>
+
+<script>
+  (function(){
+    "use strict";
+
+    // DOM элементы
+    const ipInput = document.getElementById('ipInput');
+    const cidrSelect = document.getElementById('cidrSelect');
+    const calculateBtn = document.getElementById('calculateBtn');
+    const exampleBtn = document.getElementById('exampleBtn');
+    const errorDiv = document.getElementById('errorContainer');
+
+    // Поля вывода
+    const netAddrSpan = document.getElementById('netAddr');
+    const broadAddrSpan = document.getElementById('broadAddr');
+    const firstHostSpan = document.getElementById('firstHost');
+    const lastHostSpan = document.getElementById('lastHost');
+    const subnetMaskSpan = document.getElementById('subnetMask');
+    const cidrDisplaySpan = document.getElementById('cidrDisplay');
+    const totalAddrsSpan = document.getElementById('totalAddrs');
+    const usableHostsSpan = document.getElementById('usableHosts');
+    const ipBinarySpan = document.getElementById('ipBinary');
+    const maskBinarySpan = document.getElementById('maskBinary');
+    const netBinarySpan = document.getElementById('netBinary');
+
+    // Заполняем CIDR селект (0-32)
+    for (let i = 0; i <= 32; i++) {
+      const option = document.createElement('option');
+      option.value = i;
+      option.textContent = i;
+      if (i === 24) option.selected = true;  // дефолт /24
+      cidrSelect.appendChild(option);
+    }
+
+    // ----- Утилиты преобразования IP <-> число -----
+    function ipToUint32(ipStr) {
+      const parts = ipStr.trim().split('.');
+      if (parts.length !== 4) throw new Error('IP должен состоять из 4 октетов');
+      const nums = parts.map(p => {
+        const num = Number(p);
+        if (isNaN(num) || num < 0 || num > 255 || !/^\d+$/.test(p)) {
+          throw new Error(`Некорректный октет: "${p}"`);
+        }
+        return num;
+      });
+      return (nums[0] << 24) >>> 0 | (nums[1] << 16) | (nums[2] << 8) | nums[3];
+    }
+
+    function uint32ToIp(uint) {
+      return [
+        (uint >>> 24) & 0xFF,
+        (uint >>> 16) & 0xFF,
+        (uint >>> 8) & 0xFF,
+        uint & 0xFF
+      ].join('.');
+    }
+
+    // Маска по CIDR
+    function cidrToMaskUint(cidr) {
+      if (cidr === 0) return 0;
+      return (~0) << (32 - cidr) >>> 0;
+    }
+
+    // Бинарное представление 32 бита с точками (разделяем октеты пробелом для читаемости)
+    function uint32ToBinary(uint, withDots = true) {
+      let bin = (uint >>> 0).toString(2).padStart(32, '0');
+      if (!withDots) return bin;
+      // вставим точки между октетами
+      return bin.match(/.{8}/g).join('.');
+    }
+
+    // Получить маску как строку
+    function maskUintToDotted(maskUint) {
+      return uint32ToIp(maskUint);
+    }
+
+    // Валидация IP и CIDR
+    function validateInputs() {
+      let ipUint;
+      try {
+        ipUint = ipToUint32(ipInput.value.trim());
+      } catch (e) {
+        return { valid: false, error: e.message };
+      }
+      const cidr = parseInt(cidrSelect.value, 10);
+      if (isNaN(cidr) || cidr < 0 || cidr > 32) {
+        return { valid: false, error: 'CIDR должен быть от 0 до 32' };
+      }
+      return { valid: true, ipUint, cidr };
+    }
+
+    // Основная логика расчёта
+    function calculateAndDisplay() {
+      // Сброс ошибки
+      errorDiv.innerHTML = '';
+      
+      const validation = validateInputs();
+      if (!validation.valid) {
+        errorDiv.innerHTML = `<div class="error-message">⚠️ ${validation.error}</div>`;
+        clearOutputs();
+        return;
+      }
+
+      const ipUint = validation.ipUint;
+      const cidr = validation.cidr;
+      
+      const maskUint = cidrToMaskUint(cidr);
+      const networkUint = (ipUint & maskUint) >>> 0;
+      
+      // Широковещательный: сеть + инвертированная маска (хостовые биты)
+      const invMask = (~maskUint) >>> 0;
+      const broadcastUint = (networkUint | invMask) >>> 0;
+      
+      // total addresses = 2^(32-cidr)
+      const totalAddresses = cidr === 32 ? 1 : Math.pow(2, 32 - cidr);
+      
+      let firstHostUint = networkUint;
+      let lastHostUint = broadcastUint;
+      let usableHostsCount = totalAddresses - 2;
+      
+      if (cidr === 32) {
+        // /32 — единственный хост (сеть и есть хост)
+        firstHostUint = networkUint;
+        lastHostUint = networkUint;
+        usableHostsCount = 1;   // сам адрес
+      } else if (cidr === 31) {
+        // /31 — два адреса, оба могут быть хостами (RFC 3021)
+        firstHostUint = networkUint;
+        lastHostUint = broadcastUint;
+        usableHostsCount = 2;
+      } else {
+        // обычный случай: сеть и бродкаст исключаем
+        if (totalAddresses > 2) {
+          firstHostUint = networkUint + 1;
+          lastHostUint = broadcastUint - 1;
+          usableHostsCount = totalAddresses - 2;
+        } else {
+          // сети /30, /31, /32 обрабатываются выше; но на всякий:
+          firstHostUint = networkUint;
+          lastHostUint = broadcastUint;
+          usableHostsCount = totalAddresses;
+        }
+      }
+
+      // Особый случай: если сеть /0 - маска 0.0.0.0, то first/last корректны (но покажем как есть)
+      // Для /0 total = 4 294 967 296, usable = total - 2 (если не /31 /32)
+      
+      // Заполняем поля
+      netAddrSpan.textContent = uint32ToIp(networkUint);
+      broadAddrSpan.textContent = uint32ToIp(broadcastUint);
+      firstHostSpan.textContent = uint32ToIp(firstHostUint);
+      lastHostSpan.textContent = uint32ToIp(lastHostUint);
+      
+      const maskDotted = maskUintToDotted(maskUint);
+      subnetMaskSpan.textContent = maskDotted;
+      cidrDisplaySpan.textContent = `/${cidr}`;
+      
+      totalAddrsSpan.textContent = totalAddresses.toLocaleString();
+      usableHostsSpan.textContent = (usableHostsCount >= 0 ? usableHostsCount : 0).toLocaleString();
+      
+      // Бинарные представления
+      ipBinarySpan.textContent = uint32ToBinary(ipUint);
+      maskBinarySpan.textContent = uint32ToBinary(maskUint);
+      netBinarySpan.textContent = uint32ToBinary(networkUint);
+    }
+
+    function clearOutputs() {
+      netAddrSpan.textContent = '—';
+      broadAddrSpan.textContent = '—';
+      firstHostSpan.textContent = '—';
+      lastHostSpan.textContent = '—';
+      subnetMaskSpan.textContent = '—';
+      cidrDisplaySpan.textContent = '/—';
+      totalAddrsSpan.textContent = '—';
+      usableHostsSpan.textContent = '—';
+      ipBinarySpan.textContent = '—';
+      maskBinarySpan.textContent = '—';
+      netBinarySpan.textContent = '—';
+    }
+
+    // Установка примера: 10.55.12.200 /22
+    function setExample() {
+      ipInput.value = '10.55.12.200';
+      cidrSelect.value = '22';
+      calculateAndDisplay();
+    }
+
+    // Обработчики
+    calculateBtn.addEventListener('click', calculateAndDisplay);
+    exampleBtn.addEventListener('click', setExample);
+
+    // Автоматический расчёт при загрузке страницы
+    window.addEventListener('DOMContentLoaded', () => {
+      // если поле пустое — подставим дефолт
+      if (!ipInput.value.trim()) ipInput.value = '192.168.1.1';
+      calculateAndDisplay();
+    });
+
+    // Дополнительно: можно расчёт по Enter в поле IP
+    ipInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        calculateAndDisplay();
+      }
+    });
+
+  })();
+</script>
+</body>
+</html>
